@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme-default>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Organization Visualizer — visual headcount planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="brand"><span class="logo" data-icon="sitemap"></span><span>Organization Visualizer</span></div>
+
+      <div class="segmented" role="group" aria-label="Choose view">
+        <button type="button" data-view="orgchart" aria-pressed="true"><span data-icon="sitemap"></span>Org chart</button>
+        <button type="button" data-view="nested" aria-pressed="false"><span data-icon="listtree"></span>Nested</button>
+        <button type="button" data-view="kanban" aria-pressed="false"><span data-icon="columns"></span>Kanban</button>
+      </div>
+
+      <div class="tb-spacer"></div>
+
+      <button type="button" class="btn primary" data-act="add-group"><span data-icon="plus"></span>Add group</button>
+      <div class="tb-group">
+        <button type="button" class="btn icon-only" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span data-icon="undo"></span></button>
+        <button type="button" class="btn icon-only" data-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><span data-icon="redo"></span></button>
+      </div>
+      <button type="button" class="btn" data-act="compare" title="Open a side-by-side what-if copy"><span data-icon="columns"></span>Compare</button>
+      <div class="menu-host">
+        <button type="button" class="btn" data-act="export-menu"><span data-icon="download"></span>Export</button>
+      </div>
+      <button type="button" class="btn" data-act="import" title="Load an Organization Visualizer .json file"><span data-icon="upload"></span>Import</button>
+      <button type="button" class="btn icon-only" data-act="theme" title="Toggle light / dark" aria-label="Toggle light or dark mode"><span data-icon="moon"></span></button>
+      <input type="file" id="file-input" accept="application/json,.json" hidden />
+    </header>
+
+    <main class="canvas" id="canvas">
+      <p class="hint-bar"><span data-icon="move"></span>Drag a card onto another to nest it — totals re-roll into the new parent automatically. Double-click a number to edit it.</p>
+      <div class="boards" id="boards"></div>
+    </main>
+  </div>
+
+  <div class="toast-host" id="toast-host" aria-live="polite"></div>
+
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="src/icons.js"></script>
+  <script src="src/model.js"></script>
+  <script src="src/views/card.js"></script>
+  <script src="src/views/nested.js"></script>
+  <script src="src/views/orgchart.js"></script>
+  <script src="src/views/kanban.js"></script>
+  <script src="src/export.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

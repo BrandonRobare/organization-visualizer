@@ -1,0 +1,14 @@
+# Local tooling and editor config (not part of the app)
+.claude/
+.vscode/
+.idea/
+node_modules/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temp
+*.log
+*.tmp

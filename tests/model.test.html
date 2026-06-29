@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>OrgViz model tests</title>
+  <style>
+    body { font: 14px ui-monospace, monospace; padding: 20px; background: #0e1217; color: #e7ebf0; }
+    h1 { font-size: 16px; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; font-weight: 700; }
+    #summary { margin-top: 14px; font-size: 15px; }
+    li { margin: 2px 0; list-style: none; }
+  </style>
+</head>
+<body>
+  <h1>OrgViz model tests</h1>
+  <ul id="out"></ul>
+  <div id="summary"></div>
+
+  <script src="../src/model.js"></script>
+  <script>
+    var M = window.OrgViz.model;
+    var out = document.getElementById('out');
+    var pass = 0, fail = 0;
+    function ok(name, cond) {
+      var li = document.createElement('li');
+      li.className = cond ? 'pass' : 'fail';
+      li.textContent = (cond ? '✓ ' : '✗ ') + name;
+      out.appendChild(li);
+      cond ? pass++ : fail++;
+    }
+
+    var f = M.makeForest();
+    var company = M.addRoot(f, { name: 'Company', ownCount: 0 });
+    var eng = M.addChild(f, company.id, { name: 'Engineering', ownCount: 30 });
+    var fe = M.addChild(f, eng.id, { name: 'Frontend', ownCount: 100 });
+    var be = M.addChild(f, eng.id, { name: 'Backend', ownCount: 100 });
+    var sales = M.addChild(f, company.id, { name: 'Sales', ownCount: 30 });
+    M.addChild(f, sales.id, { name: 'Inside', ownCount: 100 });
+    M.addChild(f, sales.id, { name: 'Field', ownCount: 100 });
+
+    ok('Engineering rolls up to 230', M.total(eng) === 230);
+    ok('Sales rolls up to 230', M.total(sales) === 230);
+    ok('Company rolls up to 460', M.total(company) === 460);
+    ok('Company has 6 descendant groups', M.countDescendants(company) === 6);
+
+    ok('move Backend -> Sales succeeds', M.move(f, be.id, sales.id) === true);
+    ok('Engineering re-rolls to 130', M.total(eng) === 130);
+    ok('Sales re-rolls to 330', M.total(sales) === 330);
+    ok('Company total unchanged at 460', M.total(company) === 460);
+
+    ok('cycle guard: Company cannot move into Engineering', M.move(f, company.id, eng.id) === false);
+    ok('self-move is rejected', M.move(f, eng.id, eng.id) === false);
+
+    M.move(f, fe.id, null);
+    ok('Frontend promoted to top level', M.findNode(f, fe.id).parent === null);
+
+    var snap = M.clone(f);
+    M.setOwnCount(f, eng.id, 999);
+    ok('clone() is an independent copy', M.findNode(snap, eng.id).node.ownCount === 30);
+
+    ok('toCount clamps negatives to 0', M.toCount(-4) === 0);
+    ok('toCount rounds floats', M.toCount(7.6) === 8);
+    ok('toCount coerces junk to 0', M.toCount('xyz') === 0);
+
+    ok('isValidForest accepts a real forest', M.isValidForest(f) === true);
+    ok('isValidForest rejects garbage', M.isValidForest({ nope: 1 }) === false);
+    var norm = M.normalize({ roots: [{ name: 'X', children: [{ name: 'Y' }] }] });
+    ok('normalize() fills missing ids', typeof norm.roots[0].id === 'string');
+    ok('normalize() defaults ownCount to 0', norm.roots[0].ownCount === 0);
+
+    var s = document.getElementById('summary');
+    s.className = fail ? 'fail' : 'pass';
+    s.textContent = pass + ' passed, ' + fail + ' failed';
+    document.title = (fail ? 'FAIL ' : 'PASS ') + s.textContent;
+  </script>
+</body>
+</html>
